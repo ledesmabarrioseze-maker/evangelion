@@ -1,0 +1,83 @@
+import modelo-parcial.*
+
+describe "Tests del Cuartel NERV" {
+
+  test "El EVA-01 no puede usarse mas de 3 veces seguidas sin recargarse" {
+
+    cuartel.registrarPiloto(asuka)
+    
+    cuartel.intentarSincronizar(asuka, eva01)
+    cuartel.intentarSincronizar(asuka, eva01)
+    cuartel.intentarSincronizar(asuka, eva01)
+    
+    assert.notThat(asuka.puedeSincronizarCon(eva01))
+
+  }
+
+  test "En modo ataque, el EVA-02 otorga 3 de entrenamiento y consume 20 de energia" {
+
+    cuartel.registrarPiloto(asuka)
+    eva02.modoCombate(ataque)
+    
+    cuartel.intentarSincronizar(asuka, eva02)
+    
+    assert.equals(8, asuka.puntosEntrenamiento())
+    assert.equals(80, eva02.energia())
+
+  }
+
+  test "Shinji puede al inicio sincronizar con el EVA-00" {
+
+    assert.that(shinji.puedeSincronizarCon(eva00))
+
+  }
+
+  test "Rei no puede realizar mas de 5 sincronizaciones en total" {
+
+    cuartel.registrarPiloto(rei)
+    
+    cuartel.intentarSincronizar(rei, eva00)
+    cuartel.intentarSincronizar(rei, eva00)
+    cuartel.intentarSincronizar(rei, eva00)
+    cuartel.intentarSincronizar(rei, eva00)
+    cuartel.intentarSincronizar(rei, eva00)
+    
+    assert.notThat(rei.puedeSincronizarCon(eva00))
+
+  }
+
+  test "El calculo del promedio de puntos de entrenamiento de los pilotos es correcto" {
+
+    cuartel.registrarPiloto(asuka)  
+    cuartel.registrarPiloto(shinji) 
+    cuartel.registrarPiloto(rei)    
+    
+    assert.equals(2.33333, cuartel.promedioPuntosEntrenamiento())
+
+  }
+
+  test "Verificar que cada EVA puede ser usado por al menos un piloto registrado en el cuartel" {
+
+    cuartel.registrarEva(eva01)
+    cuartel.registrarEva(eva02)
+    cuartel.registrarEva(eva00)
+    cuartel.registrarPiloto(asuka) 
+    
+    assert.that(cuartel.evas().all({ unEva => cuartel.pilotos().any({ unPiloto => unPiloto.puedeSincronizarCon(unEva) }) }))
+
+  }
+
+  test "Un piloto se considera satisfecho segun su definicion personal (Caso Asuka)" {
+
+    cuartel.registrarPiloto(asuka)
+    
+    cuartel.intentarSincronizar(asuka, eva01)
+    
+    eva00.mejorarCampoAT(2120)
+    cuartel.intentarSincronizar(asuka, eva00)
+    
+    assert.that(asuka.estaSatisfecho())
+
+  }
+
+}
